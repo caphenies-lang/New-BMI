@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th" data-size="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2c230">
+<title>Health Check | ระบบประเมินสุขภาพเบื้องต้น</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#14263a;--ground:#eceee9;--tape:#f2c230;--muted:#44596a;--line:#5c7482;--good:#17653f;--warn:#7a4f00;--bad:#a1232b;--focus:#1d4ed8;--r:.25rem}
+html[data-contrast=high]{--ground:#fff;--tape:#fff;--ink:#000;--muted:#000;--line:#000;--good:#004d1a;--warn:#4d3200;--bad:#7a0000;--focus:#c2410c}
+html{font-size:112.5%;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html[data-size="2"]{font-size:126%}
+html[data-size="3"]{font-size:142%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:1rem/1.75 "IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:.5rem;top:-5rem;background:var(--ink);color:#fff;padding:.7rem 1rem;z-index:10}
+.skip:focus{top:.5rem}
+.app{max-width:46rem;margin:0 auto;min-height:100vh;background:#fff}
+[hidden]{display:none!important}
+
+header{position:relative;background:var(--tape);padding:1rem 1.25rem 2.6rem}
+html[data-contrast=high] header{border-bottom:3px solid #000}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.2rem;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 2.5rem) left bottom/100% 100% no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px .5rem) left bottom/100% 50% no-repeat}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.brand{font-weight:700}
+.tools{display:flex;gap:.4rem;flex-wrap:wrap}
+.tools button{min-width:2.9rem;min-height:2.9rem;padding:.2rem .7rem;background:transparent;color:var(--ink);border:2px solid var(--ink);font-weight:700;line-height:1}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--tape)}
+.tools [data-s="1"]{font-size:.85rem}.tools [data-s="2"]{font-size:1.05rem}.tools [data-s="3"]{font-size:1.3rem}
+.tools #hc{font-size:.85rem}
+h1{font-size:1.8rem;line-height:1.35;margin:1.3rem 0 .3rem}
+header p{margin:0;font-size:.92rem}
+
+button{font:inherit;border:0;border-radius:var(--r);padding:.7rem 1rem;cursor:pointer;min-height:3rem}
+.tabs{display:flex;position:sticky;top:0;background:#fff;z-index:2;border-bottom:2px solid var(--ink)}
+[role=tab]{flex:1;background:#fff;color:var(--muted);font-weight:700;border-radius:0;border-bottom:6px solid transparent;min-height:3.3rem}
+[role=tab]:hover{background:var(--ground)}
+[role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+
+main{padding:1.25rem 1.25rem 2rem}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 1.75rem;padding:0;min-width:0}
+legend,h2{font-size:1.2rem;font-weight:700;margin:0;padding:0}
+legend{padding-right:.7rem}
+h2{margin-bottom:.4rem}
+.field{margin:1rem 0}
+label,.lbl{display:block;font-weight:600;margin-bottom:.35rem}
+.inp{position:relative}
+.inp input{width:100%;min-height:3.4rem;padding:.6rem 3.6rem .6rem 1rem;border:2px solid var(--line);border-radius:var(--r);font:inherit;font-size:1.2rem;background:#fff;color:var(--ink)}
+.inp span{position:absolute;right:1rem;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+input[aria-invalid=true]{border-color:var(--bad);border-width:3px}
+.hint{font-size:.88rem;color:var(--muted);margin:.35rem 0 0;line-height:1.65}
+.err{color:var(--bad);font-weight:700;font-size:.95rem;margin:.4rem 0 0;border-left:4px solid var(--bad);padding-left:.6rem}
+.err:empty{display:none}
+.errbox{border:2px solid var(--bad);border-left-width:.5rem;color:var(--bad);padding:.8rem 1rem;margin-bottom:1rem}
+.errbox ul{margin:.3rem 0 0;padding-left:1.3rem}
+.errbox a{color:var(--bad);font-weight:700}
+
+.seg{display:flex;gap:.6rem}
+.seg label{flex:1;margin:0;position:relative}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:flex;align-items:center;gap:.6rem;min-height:3.4rem;padding:0 1rem;border:2px solid var(--line);border-radius:var(--r);font-weight:600;background:#fff}
+.seg span::before{content:"";flex:none;width:1.2rem;height:1.2rem;border:2px solid var(--ink);border-radius:50%}
+.seg input:checked+span{border-color:var(--ink);background:var(--ground);box-shadow:inset 0 0 0 1px var(--ink)}
+.seg input:checked+span::before{background:radial-gradient(circle,var(--ink) 0 40%,transparent 45%)}
+.seg input:focus-visible+span{outline:3px solid var(--focus);outline-offset:3px}
+
+.btn{width:100%;margin-top:.75rem;font-weight:700;font-size:1.05rem;border:2px solid var(--ink)}
+.primary{background:var(--ink);color:#fff}
+.primary:hover{background:#000}
+.secondary{background:#fff;color:var(--ink)}
+.secondary:hover{background:var(--ground)}
+
+#results{margin-top:2rem;padding-top:.5rem;border-top:2px solid var(--ink)}
+.row{padding:1rem 0;border-top:1px solid var(--line)}
+.row h3{margin:0;font-size:1rem;font-weight:600;color:var(--muted)}
+.big{font-size:2.6rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.big small{font-size:1rem;font-weight:400;color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:.5rem;font-weight:700}
+.st::before{content:"";flex:none;width:.8em;height:.8em;background:currentColor}
+.st.good{color:var(--good)}.st.good::before{border-radius:50%}
+.st.warn{color:var(--warn)}.st.warn::before{width:.65em;height:.65em;transform:rotate(45deg)}
+.st.bad{color:var(--bad)}.st.bad::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.note{border-left:.5rem solid var(--line);padding:.2rem 0 .2rem 1rem;margin:.6rem 0}
+.note.good{border-left-color:var(--good)}.note.warn{border-left-color:var(--warn)}.note.bad{border-left-color:var(--bad)}
+.note p{margin:0}
+.scale{position:relative;display:flex;height:1rem;margin:2rem .2rem 3rem}
+.scale i{display:block}
+.scale i:nth-child(1),.scale i:nth-child(3){background:#d99a00}
+.scale i:nth-child(2){background:#2e8b57}
+.scale i:nth-child(4){background:#c8423f}
+.scale i:nth-child(5){background:#7f1d24}
+.scale::after{content:"";position:absolute;left:0;right:0;top:100%;height:.5rem;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 5%);border-right:1px solid var(--ink)}
+.pin{position:absolute;top:-.8rem;bottom:-.3rem;width:5px;transform:translateX(-50%);background:var(--ink);box-shadow:0 0 0 2px #fff}
+.tick{position:absolute;top:1.6rem;transform:translateX(-50%);font-size:.8rem;color:var(--muted)}
+
+details{border-top:2px solid var(--ink);padding-bottom:.5rem}
+details:last-of-type{border-bottom:2px solid var(--ink)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3.3rem;padding:.6rem 0;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:.6rem;height:.6rem;border-right:3px solid;border-bottom:3px solid;transform:rotate(45deg) translateY(-.1rem)}
+details[open] summary::after{transform:rotate(-135deg)}
+details p{margin:.3rem 0}
+details ul,details ol{padding-left:1.3rem}
+details li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:.4rem 0}
+caption{text-align:left;font-weight:600;padding-bottom:.3rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+th{background:var(--ground)}
+a{color:var(--focus);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;overflow-wrap:anywhere}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.small{font-size:.88rem;color:var(--muted)}
+footer{padding:1.5rem 1.25rem;border-top:2px solid var(--ink);font-size:.88rem;color:var(--muted);text-align:center;line-height:1.7}
+@media print{
+ .skip,.tools,.tabs,.btn,footer,#learn{display:none!important}
+ body,.app,header{background:#fff}
+ header::after{display:none}
+ #check{display:block!important}
+}
+</style>
+</head>
+
+<body>
+<a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+<div class="app">
+
+<header>
+<div class="top">
+<div class="brand">Health Check</div>
+<div class="tools" role="group" aria-label="ปรับการแสดงผล">
+<button type="button" data-s="1" aria-label="ตัวอักษรขนาดปกติ" aria-pressed="true">ก</button>
+<button type="button" data-s="2" aria-label="ตัวอักษรขนาดใหญ่" aria-pressed="false">ก</button>
+<button type="button" data-s="3" aria-label="ตัวอักษรขนาดใหญ่มาก" aria-pressed="false">ก</button>
+<button type="button" id="hc" aria-pressed="false">สีตัดกันสูง</button>
+</div>
+</div>
+<h1>ระบบประเมินสุขภาพเบื้องต้น</h1>
+<p>BMI, Waist Circumference และ Waist-to-Height Ratio</p>
+</header>
+
+<div class="tabs" role="tablist" aria-label="เมนูหลัก">
+<button type="button" role="tab" id="t1" aria-selected="true" aria-controls="check">ประเมินสุขภาพ</button>
+<button type="button" role="tab" id="t2" aria-selected="false" aria-controls="learn" tabindex="-1">ความรู้สุขภาพ</button>
+</div>
+
+<main id="main">
+<noscript><p class="errbox">หน้านี้ต้องเปิดใช้งาน JavaScript จึงจะคำนวณผลได้</p></noscript>
+
+<section id="check" role="tabpanel" aria-labelledby="t1">
+<form id="form" novalidate>
+<div id="errSummary" class="errbox" role="alert" tabindex="-1" hidden></div>
+
+<fieldset>
+<legend>1. ข้อมูลทั่วไป</legend>
+<div class="field">
+<div class="lbl" id="sexL">เพศ</div>
+<div class="seg" role="radiogroup" aria-labelledby="sexL">
+<label><input type="radio" name="sex" value="female" checked><span>หญิง</span></label>
+<label><input type="radio" name="sex" value="male"><span>ชาย</span></label>
+</div>
+</div>
+<div class="field">
+<label for="age">อายุ</label>
+<div class="inp"><input id="age" type="number" inputmode="numeric" min="18" max="120" step="1" placeholder="เช่น 35" aria-describedby="ageH e-age" enterkeyhint="next"><span aria-hidden="true">ปี</span></div>
+<p class="hint" id="ageH">สำหรับผู้ที่มีอายุ 18 ปีขึ้นไป</p>
+<p class="err" id="e-age"></p>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>2. ข้อมูลร่างกาย</legend>
+<div class="field">
+<label for="weight">น้ำหนัก</label>
+<div class="inp"><input id="weight" type="number" inputmode="decimal" step="any" placeholder="เช่น 55" aria-describedby="e-weight" enterkeyhint="next"><span aria-hidden="true">กก.</span></div>
+<p class="err" id="e-weight"></p>
+</div>
+<div class="field">
+<label for="height">ส่วนสูง</label>
+<div class="inp"><input id="height" type="number" inputmode="decimal" step="any" placeholder="เช่น 165" aria-describedby="e-height" enterkeyhint="next"><span aria-hidden="true">ซม.</span></div>
+<p class="err" id="e-height"></p>
+</div>
+<div class="field">
+<label for="waist">รอบเอว</label>
+<div class="inp"><input id="waist" type="number" inputmode="decimal" step="any" placeholder="เช่น 80" aria-describedby="waistH e-waist" enterkeyhint="done"><span aria-hidden="true">ซม.</span></div>
+<p class="hint" id="waistH">วิธีวัดรอบเอว: ยืนตรง ผ่อนคลายหน้าท้อง วางสายวัดขนานกับพื้น ไม่แขม่วท้องและไม่รัดสายวัดแน่นจนเกินไป</p>
+<p class="err" id="e-waist"></p>
+</div>
+</fieldset>
+
+<button type="submit" class="btn primary">คำนวณผลประเมิน</button>
+<button type="button" class="btn secondary" id="resetBtn">ล้างข้อมูล</button>
+</form>
+
+<div id="results" hidden>
+<h2 id="rh" tabindex="-1">3. ผลการประเมิน</h2>
+<div class="row" id="bmiResult"></div>
+<div class="row" id="waistResult"></div>
+<div class="row" id="ratioResult"></div>
+
+<h2>4. คำแนะนำด้านสุขภาพ</h2>
+<div id="advice"></div>
+
+<p class="small">ผลการประเมินนี้เป็นเพียงการคัดกรองสุขภาพเบื้องต้น ไม่สามารถใช้แทนการวินิจฉัยโรคโดยแพทย์ได้</p>
+
+<button type="button" class="btn primary" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>
+<button type="button" class="btn secondary" id="copyBtn">คัดลอกผลการประเมิน</button>
+<p class="hint" id="copyMsg" role="status"></p>
+</div>
+</section>
+
+<section id="learn" role="tabpanel" aria-labelledby="t2" hidden>
+<h2>คลังความรู้สุขภาพ</h2>
+
+<details open>
+<summary>BMI คืออะไร?</summary>
+<p>ดัชนีมวลกาย (Body Mass Index: BMI) เป็นค่าที่ใช้ประเมินความสัมพันธ์ระหว่างน้ำหนักตัวและส่วนสูง เพื่อคัดกรองภาวะน้ำหนักตัวเบื้องต้น</p>
+<p><b>สูตรการคำนวณ:</b> BMI = น้ำหนักตัว (กก.) ÷ ส่วนสูง (เมตร)²</p>
+</details>
+
+<details>
+<summary>เกณฑ์ BMI สำหรับประชากรเอเชีย</summary>
+<table>
+<caption>เกณฑ์ BMI สำหรับผู้ใหญ่</caption>
+<thead><tr><th scope="col">ค่า BMI</th><th scope="col">ความหมาย</th></tr></thead>
+<tbody>
+<tr><td>ต่ำกว่า 18.5</td><td>น้ำหนักน้อย</td></tr>
+<tr><td>18.5–22.9</td><td>น้ำหนักปกติ</td></tr>
+<tr><td>23.0–24.9</td><td>น้ำหนักเกิน</td></tr>
+<tr><td>25.0–29.9</td><td>โรคอ้วนระดับ 1</td></tr>
+<tr><td>ตั้งแต่ 30.0 ขึ้นไป</td><td>โรคอ้วนระดับ 2</td></tr>
+</tbody>
+</table>
+<p class="small">เป็นเกณฑ์คัดกรองสำหรับผู้ใหญ่ที่ใช้ในบางแนวทางสำหรับประชากรเอเชีย ไม่ใช่เกณฑ์วินิจฉัยโรคโดยตรง</p>
+</details>
+
+<details>
+<summary>การประเมินรอบเอว</summary>
+<p>รอบเอวเป็นตัวชี้วัดหนึ่งที่ใช้ประเมินการสะสมไขมันบริเวณช่องท้อง ซึ่งสัมพันธ์กับความเสี่ยงต่อโรคไม่ติดต่อเรื้อรัง</p>
+<p>ชาย: ตั้งแต่ 90 เซนติเมตรขึ้นไป</p>
+<p>หญิง: ตั้งแต่ 80 เซนติเมตรขึ้นไป</p>
+</details>
+
+<details>
+<summary>WHtR คืออะไร?</summary>
+<p>อัตราส่วนรอบเอวต่อส่วนสูง (Waist-to-Height Ratio: WHtR) เป็นค่าที่ใช้ประเมินการสะสมไขมันบริเวณช่องท้อง โดยเปรียบเทียบรอบเอวกับส่วนสูง</p>
+<p><b>สูตรการคำนวณ:</b> WHtR = รอบเอว (ซม.) ÷ ส่วนสูง (ซม.)</p>
+<p>ค่าตั้งแต่ 0.50 ขึ้นไป เป็นจุดคัดกรองที่ควรให้ความสำคัญกับความเสี่ยงจากการสะสมไขมันบริเวณช่องท้อง</p>
+</details>
+
+<details>
+<summary>วิธีวัดรอบเอวที่ถูกต้อง</summary>
+<ol>
+<li>ยืนตรงและผ่อนคลายหน้าท้อง</li>
+<li>คลำหาขอบล่างของกระดูกซี่โครงซี่สุดท้าย</li>
+<li>คลำหาขอบบนของกระดูกเชิงกราน</li>
+<li>วางสายวัดบริเวณกึ่งกลางระหว่างจุดทั้งสอง</li>
+<li>จัดสายวัดให้ขนานกับพื้น โดยไม่รัดแน่นจนเกินไป</li>
+<li>อ่านค่าเมื่อหายใจออกตามปกติ</li>
+</ol>
+</details>
+
+<details>
+<summary>คำแนะนำด้านโภชนาการและการออกกำลังกาย</summary>
+<ul>
+<li>รับประทานอาหารให้ครบ 5 หมู่และหลากหลาย</li>
+<li>เพิ่มการรับประทานผัก ผลไม้ และธัญพืชไม่ขัดสี</li>
+<li>เลือกรับประทานอาหารที่มีโปรตีนอย่างเหมาะสม</li>
+<li>ลดการบริโภคอาหารที่มีน้ำตาล ไขมัน และโซเดียมสูง</li>
+<li>ออกกำลังกายแบบแอโรบิกควบคู่กับการฝึกความแข็งแรงของกล้ามเนื้อ</li>
+<li>พักผ่อนให้เพียงพอและติดตามภาวะสุขภาพอย่างสม่ำเสมอ</li>
+</ul>
+</details>
+
+<details>
+<summary>ข้อควรระวังในการแปลผล</summary>
+<ul>
+<li>เด็กและวัยรุ่นที่มีอายุต่ำกว่า 18 ปี ควรใช้เกณฑ์ BMI ตามอายุและเพศ</li>
+<li>หญิงตั้งครรภ์ไม่ควรใช้เกณฑ์ BMI ทั่วไปเพื่อประเมินน้ำหนักระหว่างตั้งครรภ์</li>
+<li>ผู้สูงอายุควรประเมินมวลกล้ามเนื้อและภาวะโภชนาการร่วมด้วย</li>
+<li>นักกีฬาหรือผู้ที่มีมวลกล้ามเนื้อสูง อาจมีค่า BMI สูงโดยไม่ได้เกิดจากไขมันส่วนเกิน</li>
+<li>ควรปรึกษาบุคลากรทางการแพทย์หากพบค่าที่เข้าเกณฑ์เสี่ยงหรือมีข้อกังวลด้านสุขภาพ</li>
+</ul>
+</details>
+
+<details>
+<summary>เอกสารอ้างอิง</summary>
+<p>1. WHO Expert Consultation. (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. <i>The Lancet, 363</i>, 157–163.
+<a href="https://doi.org/10.1016/S0140-6736(03)15268-3" target="_blank" rel="noopener">https://doi.org/10.1016/S0140-6736(03)15268-3<span class="sr"> (เปิดในแท็บใหม่)</span></a></p>
+<p>2. World Health Organization. (2008). <i>Waist circumference and waist-hip ratio: Report of a WHO expert consultation.</i></p>
+<p>3. Ashwell, M., Gunn, P., &amp; Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors. <i>Obesity Reviews, 13</i>(3), 275–286.</p>
+</details>
+</section>
+</main>
+
+<footer>
+<b>Health Check</b><br>
+ระบบประเมินภาวะโภชนาการและสุขภาพเบื้องต้น<br>
+ข้อมูลใช้เพื่อการคัดกรองเบื้องต้น ไม่สามารถใช้แทนการวินิจฉัยโดยแพทย์
+</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+let lastResult = '';
+const store = {
+ get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+ set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+
+/* ตั้งค่าการแสดงผล: ขนาดตัวอักษร และสีตัดกันสูง */
+function setSize(n){
+ root.dataset.size = n;
+ document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === String(n)));
+ store.set('hc-size', n);
+}
+function setContrast(on){
+ if(on) root.dataset.contrast = 'high'; else delete root.dataset.contrast;
+ $('hc').setAttribute('aria-pressed', on);
+ store.set('hc-contrast', on ? '1' : '0');
+}
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => setSize(b.dataset.s));
+$('hc').onclick = () => setContrast($('hc').getAttribute('aria-pressed') !== 'true');
+setSize(store.get('hc-size') || 1);
+setContrast(store.get('hc-contrast') === '1' ||
+ (store.get('hc-contrast') === null && matchMedia('(prefers-contrast: more)').matches));
+
+/* แท็บ (รองรับปุ่มลูกศรซ้าย/ขวา) */
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function showTab(t, focus){
+ tabs.forEach(b => {
+  const on = b === t;
+  b.setAttribute('aria-selected', on);
+  b.tabIndex = on ? 0 : -1;
+  $(b.getAttribute('aria-controls')).hidden = !on;
+ });
+ if(focus) t.focus();
+ window.scrollTo(0,0);
+}
+tabs.forEach((b,i) => {
+ b.onclick = () => showTab(b);
+ b.onkeydown = e => {
+  const d = {ArrowRight:1, ArrowLeft:-1}[e.key];
+  if(d){ e.preventDefault(); showTab(tabs[(i + d + tabs.length) % tabs.length], true); }
+ };
+});
+
+/* คำนวณผล */
+const rules = [['age','อายุ',18,120],['weight','น้ำหนัก',1,500],['height','ส่วนสูง',50,250],['waist','รอบเอว',20,250]];
+const badge = (c,t) => '<span class="st ' + c + '">' + t + '</span>';
+
+$('form').onsubmit = e => { e.preventDefault(); calculate(); };
+$('errSummary').onclick = e => {
+ const a = e.target.closest('a');
+ if(a){ e.preventDefault(); $(a.hash.slice(1)).focus(); }
+};
+
+function calculate(){
+ const errs = [];
+ rules.forEach(([id,name,min,max]) => {
+  const el = $(id), raw = el.value.trim(), v = raw === '' ? NaN : Number(raw);
+  let m = '';
+  if(isNaN(v)) m = 'กรุณากรอก' + name;
+  else if(v < min || v > max) m = name + 'ต้องอยู่ระหว่าง ' + min + ' ถึง ' + max;
+  $('e-' + id).textContent = m;
+  el.setAttribute('aria-invalid', !!m);
+  if(m) errs.push([el,m]);
+ });
+
+ const box = $('errSummary');
+ if(errs.length){
+  box.innerHTML = '<strong>กรุณาแก้ไข ' + errs.length + ' รายการ</strong><ul>' +
+   errs.map(([el,m]) => '<li><a href="#' + el.id + '">' + m + '</a></li>').join('') + '</ul>';
+  box.hidden = false;
+  $('results').hidden = true;
+  box.focus();
+  return;
+ }
+ box.hidden = true;
+
+ const age = +$('age').value, w = +$('weight').value, h = +$('height').value, waist = +$('waist').value;
+ const sex = document.querySelector('input[name=sex]:checked').value;
+ const bmi = w / Math.pow(h/100, 2), ratio = waist / h, limit = sex === 'male' ? 90 : 80;
+
+ const levels = [
+  [18.5,'น้ำหนักน้อย','warn','ควรประเมินภาวะโภชนาการและรับประทานอาหารให้เพียงพอต่อความต้องการของร่างกาย'],
+  [23,'น้ำหนักปกติ','good','ควรรักษาสมดุลด้านโภชนาการและมีกิจกรรมทางกายอย่างสม่ำเสมอ'],
+  [25,'น้ำหนักเกิน','warn','ควรใส่ใจปริมาณอาหารและเพิ่มกิจกรรมทางกายอย่างเหมาะสม'],
+  [30,'โรคอ้วนระดับ 1','bad','ควรปรับพฤติกรรมด้านโภชนาการและการออกกำลังกาย พร้อมติดตามปัจจัยเสี่ยงด้านสุขภาพ'],
+  [Infinity,'โรคอ้วนระดับ 2','bad','ควรปรึกษาบุคลากรทางการแพทย์เพื่อประเมินสุขภาพและวางแผนการดูแลอย่างเหมาะสม']
+ ];
+ const [, category, cls, advice] = levels.find(l => bmi < l[0]);
+
+ const waistHigh = waist >= limit;
+ const waistStatus = waistHigh ? 'เข้าเกณฑ์จุดตัดคัดกรองภาวะอ้วนลงพุง' : 'ไม่ถึงจุดตัดคัดกรองภาวะอ้วนลงพุง';
+ const ratioHigh = ratio >= 0.5;
+ const ratioStatus = ratioHigh ? 'ตั้งแต่ 0.50 ขึ้นไป' : 'ต่ำกว่า 0.50';
+
+ const pos = Math.min(100, Math.max(0, (bmi - 15) / 20 * 100));
+ const scale = '<div class="scale" aria-hidden="true">' +
+  [17.5,22.5,10,25,25].map(f => '<i style="flex:' + f + '"></i>').join('') +
+  '<span class="pin" style="left:' + pos + '%"></span>' +
+  [[17.5,'18.5'],[40,'23'],[50,'25'],[75,'30']].map(t => '<span class="tick" style="left:' + t[0] + '%">' + t[1] + '</span>').join('') +
+  '</div>';
+
+ $('bmiResult').innerHTML = '<h3>ดัชนีมวลกาย (BMI)</h3><div class="big">' + bmi.toFixed(1) +
+  ' <small>kg/m²</small></div>' + badge(cls, category) + scale;
+ $('waistResult').innerHTML = '<h3>รอบเอว (Waist Circumference)</h3><div class="big">' + waist.toFixed(1) +
+  ' <small>เซนติเมตร</small></div>' + badge(waistHigh ? 'bad' : 'good', waistStatus) +
+  '<p class="hint">จุดตัดคัดกรอง: ' + limit + ' ซม.</p>';
+ $('ratioResult').innerHTML = '<h3>อัตราส่วนรอบเอวต่อส่วนสูง (WHtR)</h3><div class="big">' + ratio.toFixed(2) +
+  '</div>' + badge(ratioHigh ? 'warn' : 'good', ratioStatus);
+ $('advice').innerHTML = '<div class="note ' + cls + '"><p>' + advice + '</p></div>';
+
+ lastResult = 'ผลการประเมินสุขภาพเบื้องต้น\n' +
+  'อายุ: ' + age + ' ปี\n' +
+  'เพศ: ' + (sex === 'male' ? 'ชาย' : 'หญิง') + '\n' +
+  'BMI: ' + bmi.toFixed(1) + ' kg/m² (' + category + ')\n' +
+  'รอบเอว: ' + waist.toFixed(1) + ' ซม. (' + waistStatus + ')\n' +
+  'WHtR: ' + ratio.toFixed(2) + ' (' + ratioStatus + ')\n' +
+  'คำแนะนำ: ' + advice;
+
+ $('copyMsg').textContent = '';
+ $('results').hidden = false;
+ $('rh').focus();
+ $('results').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+
+$('resetBtn').onclick = () => {
+ $('form').reset();
+ rules.forEach(([id]) => { $('e-' + id).textContent = ''; $(id).removeAttribute('aria-invalid'); });
+ $('errSummary').hidden = true;
+ $('results').hidden = true;
+ lastResult = '';
+ $('age').focus();
+ window.scrollTo(0,0);
+};
+
+$('copyBtn').onclick = async () => {
+ if(!lastResult) return;
+ try{
+  await navigator.clipboard.writeText(lastResult);
+  $('copyMsg').textContent = 'คัดลอกผลการประเมินเรียบร้อยแล้ว';
+ }catch(e){
+  $('copyMsg').textContent = 'ไม่สามารถคัดลอกได้ กรุณาใช้ปุ่มพิมพ์เพื่อบันทึกผลเป็น PDF';
+ }
+};
+</script>
+</body>
+</html>
